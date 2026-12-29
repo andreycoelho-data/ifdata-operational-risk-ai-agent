@@ -1,0 +1,3 @@
+End-to-end data engineering, operational risk analytics, and AI pipeline built on IF.data (Central Bank of Brazil) datasets. The solution automates report collection, cleans and transforms data in Python, computes operational risk indicators for financial institutions, feeds a Power BI Dataflow and DAX semantic model, and enables an AI agent to query metrics and support risk analysis and decision-making.
+
+Designed to overcome challenges such as multi-report/multi-period fragmentation, data standardization, and turning quantitative risk indicators into actionable insights, the repository prioritizes reproducibility, governance, and strict anonymization of paths, secrets, and sensitive information.
