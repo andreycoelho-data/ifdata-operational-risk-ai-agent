@@ -1,4 +1,3 @@
-import argparse
 import logging
 import os
 import re
@@ -6,11 +5,13 @@ import shutil
 import tempfile
 import time
 from pathlib import Path
-
+from dotenv import load_dotenv
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
+
+load_dotenv()
 
 logger = logging.getLogger("ifdata_extrator_exato")
 logger.setLevel(logging.INFO)
@@ -19,10 +20,11 @@ if not logger.handlers:
     handler.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
     logger.addHandler(handler)
 
+# Dados públicos e regulatórios - Portal Oficial do Banco Central do Brasil
 URL_IFDATA = "https://www3.bcb.gov.br/ifdata/"
 
-# [ANONIMIZADO - Caminho corporativo/usuário substituído por diretório relativo genérico]
-PASTA_DESTINO = Path(os.getenv("IFDATA_OUTPUT_DIR", "./data/raw/ifdata"))
+# [SEGURANÇA] Caminho carregado via variável de ambiente (.env) com fallback relativo local
+PASTA_DESTINO = Path(os.getenv("IFDATA_RAW_DIR", "./data/raw/ifdata"))
 
 TIPO_INSTITUICAO_PADRAO = "Conglomerados Prudenciais e Instituições Independentes"
 
@@ -221,38 +223,16 @@ def baixar_todos_arquivos_ifdata(
     return resumo
 
 
-def _parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Extrator automatizado de relatórios do IF.data (BCB).")
-    parser.add_argument(
-        "--datas-base",
-        nargs="+",
-        default=["06/2026", "03/2026", "12/2025", "09/2025", "06/2025", "03/2025"],
-        help="Lista de datas-base no formato MM/AAAA (ex: 06/2026 03/2026).",
-    )
-    parser.add_argument(
-        "--headless",
-        action="store_true",
-        help="Executa o Microsoft Edge em modo headless.",
-    )
-    parser.add_argument(
-        "--no-overwrite",
-        action="store_true",
-        help="Não baixa novamente arquivos já existentes na pasta de destino.",
-    )
-    return parser.parse_args()
-
-
 if __name__ == "__main__":
-    args = _parse_args()
     resultado = baixar_todos_arquivos_ifdata(
-        datas_base=args.datas_base,
+        datas_base=["06/2026", "03/2026", "12/2025", "09/2025", "06/2025", "03/2025"],
         relatorios=TODOS_RELATORIOS,
-        tipo_instituicao=TIPO_INSTITUICAO_PADRAO,
+        tipo_instituicao="Conglomerados Prudenciais e Instituições Independentes",
         pasta_raiz=PASTA_DESTINO,
-        headless=args.headless,
-        espera_grade_seg=5.0,
+        headless=False,          # Mude para True após validar que todos baixam sem erro
+        espera_grade_seg=5.0,    # Aumente para 7.0 se algum relatório pesado demorar a renderizar
         pausa_entre_arquivos=2.0,
-        sobrescrever=not args.no_overwrite,
+        sobrescrever=True,
     )
 
     print(f"Total baixados com sucesso: {len(resultado['sucesso'])}")
